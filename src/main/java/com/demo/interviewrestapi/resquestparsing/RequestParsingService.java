@@ -22,6 +22,8 @@ public class RequestParsingService {
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final HttpClient httpClient = HttpClient.newHttpClient();
 
+    private static final String BASE_URL = "http://localhost:8080/api/crud";
+
     @EventListener(ApplicationReadyEvent.class)
     public void execute() {
         findCar();
@@ -33,7 +35,7 @@ public class RequestParsingService {
             String requestBody = objectMapper.writeValueAsString(carFilter);
 
             HttpRequest httpRequest = HttpRequest.newBuilder(
-                    URI.create("http://localhost:8080/api/crud/find-car"))
+                    URI.create(BASE_URL + "/find-car"))
                     .header("Content-Type", "application/json")
                     .header("Accept", "application/json")
                     .method("GET",
