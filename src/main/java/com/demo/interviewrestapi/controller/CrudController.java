@@ -7,6 +7,7 @@ import com.demo.interviewrestapi.model.Car;
 import com.demo.interviewrestapi.repository.CarRepositoryService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -42,7 +43,7 @@ public class CrudController {
         log.info("Adding car: {}", car);
         CarResponse carResponse = carRepositoryService.addCar(car);
         log.info("Car added: {}", carResponse);
-        return ResponseEntity.ok(carResponse);
+        return new ResponseEntity(carResponse, HttpStatus.CREATED);
     }
 
     @DeleteMapping("/remove-car")

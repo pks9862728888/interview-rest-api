@@ -103,7 +103,7 @@ class CrudControllerTest {
                         .accept(MediaType.APPLICATION_JSON)
                         .content("{\"name\": \"Toyota\", \"model\": \"BMW\"}"))
                 .andExpectAll(
-                        status().isOk(),
+                        status().isCreated(),
                         content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON),
                         jsonPath("$.data.name").value("Toyota"),
                         jsonPath("$.data.model").value("BMW")
