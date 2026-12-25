@@ -16,7 +16,9 @@ import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -105,6 +107,23 @@ class CrudControllerTest {
                         content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON),
                         jsonPath("$.data.name").value("Toyota"),
                         jsonPath("$.data.model").value("BMW")
+                );
+    }
+
+    @Test
+    void removeCarSuccess() throws Exception {
+        doNothing()
+                .when(carRepositoryService)
+                .removeCar(argThat(car ->
+                        car != null &&
+                                "Toyota".equals(car.getName()) &&
+                                "Camry".equals(car.getModel())));
+        mockMvc.perform(delete("/api/crud/remove-car")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .accept(MediaType.APPLICATION_JSON)
+                        .content("{\"name\": \"Toyota\", \"model\": \"Camry\"}"))
+                .andExpectAll(
+                        status().isNoContent()
                 );
     }
 }

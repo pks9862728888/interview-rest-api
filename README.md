@@ -2,7 +2,14 @@
 
 ## Find car:
 ```shell
-curl -X GET "http://localhost:8080/api/crud/find-cars" \
+curl -X GET "http://localhost:8080/api/crud/find-car" \
+  -H "Content-Type: application/json" \
+  -d "{\"name\":\"Toyota\",\"model\":\"Camry\"}"
+```
+
+## Remove car:
+```shell
+curl -X DELETE "http://localhost:8080/api/crud/remove-car" \
   -H "Content-Type: application/json" \
   -d "{\"name\":\"Toyota\",\"model\":\"Camry\"}"
 ```

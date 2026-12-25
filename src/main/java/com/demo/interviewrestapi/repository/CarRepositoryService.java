@@ -47,4 +47,9 @@ public class CarRepositoryService {
         carResponseMap.put(key, new CarResponse(car));
         return carResponseMap.get(key);
     }
+
+    public void removeCar(Car car) {
+        String key = car.getName() + "#" + car.getModel();
+        carResponseMap.remove(key);
+    }
 }
