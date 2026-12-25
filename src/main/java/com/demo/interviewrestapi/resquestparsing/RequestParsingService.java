@@ -1,0 +1,55 @@
+package com.demo.interviewrestapi.resquestparsing;
+
+import com.demo.interviewrestapi.exchange.request.CarFilter;
+import com.demo.interviewrestapi.exchange.response.CarResponse;
+import com.demo.interviewrestapi.model.Car;
+import com.demo.interviewrestapi.resquestparsing.exchange.CarResponseData;
+import jakarta.servlet.http.HttpFilter;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
+import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+import java.io.IOException;
+import java.net.*;
+import java.net.http.*;
+
+@Slf4j
+@Service
+public class RequestParsingService {
+    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final HttpClient httpClient = HttpClient.newHttpClient();
+
+    @EventListener(ApplicationReadyEvent.class)
+    public void execute() {
+        findCar();
+    }
+
+    public void findCar() {
+        try {
+            CarFilter carFilter = new CarFilter("Ford", "Mustang");
+            String requestBody = objectMapper.writeValueAsString(carFilter);
+
+            HttpRequest httpRequest = HttpRequest.newBuilder(
+                    URI.create("http://localhost:8080/api/crud/find-car"))
+                    .header("Content-Type", "application/json")
+                    .header("Accept", "application/json")
+                    .method("GET",
+                            HttpRequest.BodyPublishers.ofString(requestBody))
+                    .build();
+            HttpResponse<String> httpResponse = httpClient.send(
+                    httpRequest, HttpResponse.BodyHandlers.ofString());
+            if (httpResponse.statusCode() == 200) {
+                JsonNode dataJsonNode = objectMapper.readTree(httpResponse.body()).get("data");
+                CarResponseData carResponse = objectMapper.treeToValue(
+                        dataJsonNode, CarResponseData.class);
+                log.info("Got carResponse: {}", carResponse);
+            }
+        } catch (Exception e) {
+            log.error("Error occurred while fetching car data: {}", e.toString());
+            throw new RuntimeException(e);
+        }
+    }
+}

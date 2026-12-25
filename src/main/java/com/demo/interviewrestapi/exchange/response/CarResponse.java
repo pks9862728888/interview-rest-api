@@ -7,7 +7,7 @@ import lombok.ToString;
 
 @Getter
 @Setter
-@ToString
+@ToString(callSuper = true)
 public class CarResponse extends RestResponse<Car> {
 
     public CarResponse(Car data) {
