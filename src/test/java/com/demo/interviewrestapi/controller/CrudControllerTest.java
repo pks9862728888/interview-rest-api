@@ -13,6 +13,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(CrudController.class)
@@ -36,6 +37,10 @@ class CrudControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content("{\"name\": \"Toyota\", \"model\": \"Camry\"}"))
-                .andExpect(status().isOk());
+                .andExpectAll(
+                        status().isOk(),
+                        jsonPath("$.data.name").value("Toyota"),
+                        jsonPath("$.data.model").value("Camry")
+                );
     }
 }
