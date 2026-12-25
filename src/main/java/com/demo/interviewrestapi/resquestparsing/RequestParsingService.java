@@ -1,11 +1,8 @@
 package com.demo.interviewrestapi.resquestparsing;
 
 import com.demo.interviewrestapi.exchange.request.CarFilter;
-import com.demo.interviewrestapi.exchange.response.CarResponse;
-import com.demo.interviewrestapi.model.Car;
 import com.demo.interviewrestapi.resquestparsing.exchange.CarListResponseData;
 import com.demo.interviewrestapi.resquestparsing.exchange.CarResponseData;
-import jakarta.servlet.http.HttpFilter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
@@ -13,7 +10,6 @@ import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-import java.io.IOException;
 import java.net.*;
 import java.net.http.*;
 
@@ -29,6 +25,7 @@ public class RequestParsingService {
     public void execute() {
         findCar();
         findCars();
+        deleteCar();
     }
 
     public void findCar() {
@@ -73,6 +70,28 @@ public class RequestParsingService {
             }
         } catch (Exception e) {
             log.error("Error occurred while fetching car list data: {}", e.toString());
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void deleteCar() {
+        try {
+            CarFilter carFilter = new CarFilter("Ford", "Mustang");
+            String requestBody = objectMapper.writeValueAsString(carFilter);
+
+            HttpRequest httpRequest = HttpRequest.newBuilder(
+                            URI.create(BASE_URL + "/remove-car"))
+                    .header("Content-Type", "application/json")
+                    .header("Accept", "application/json")
+                    .method("DELETE", HttpRequest.BodyPublishers.ofString(requestBody))
+                    .build();
+            HttpResponse<String> httpResponse = httpClient.send(
+                    httpRequest, HttpResponse.BodyHandlers.ofString());
+            if (httpResponse.statusCode() == 204) {
+                log.info("Car deleted");
+            }
+        } catch (Exception e) {
+            log.error("Error occurred while deleting car: {}", e.toString());
             throw new RuntimeException(e);
         }
     }
