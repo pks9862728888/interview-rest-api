@@ -43,7 +43,7 @@ public class CrudController {
         log.info("Adding car: {}", car);
         CarResponse carResponse = carRepositoryService.addCar(car);
         log.info("Car added: {}", carResponse);
-        return new ResponseEntity(carResponse, HttpStatus.CREATED);
+        return new ResponseEntity<>(carResponse, HttpStatus.CREATED);
     }
 
     @DeleteMapping("/remove-car")
