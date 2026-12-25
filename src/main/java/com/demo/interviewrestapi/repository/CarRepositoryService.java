@@ -35,7 +35,7 @@ public class CarRepositoryService {
                 .map(CarResponse::getData)
                 .skip((pageNumber - 1) * pageSize)
                 .limit(pageSize)
-                .collect(Collectors.toList())));
+                .toList()));
         clr.setCurrentPage(pageNumber);
         clr.setPageSize(pageSize);
         clr.setTotalPages(carResponseMap.size() / pageSize + (carResponseMap.size() % pageSize == 0 ? 0 : 1));
