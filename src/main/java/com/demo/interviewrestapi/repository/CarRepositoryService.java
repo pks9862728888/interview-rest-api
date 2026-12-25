@@ -3,12 +3,11 @@ package com.demo.interviewrestapi.repository;
 import com.demo.interviewrestapi.exchange.request.CarFilter;
 import com.demo.interviewrestapi.exchange.response.CarListResponse;
 import com.demo.interviewrestapi.exchange.response.CarResponse;
+import com.demo.interviewrestapi.model.Car;
 import jakarta.annotation.PostConstruct;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
@@ -20,9 +19,9 @@ public class CarRepositoryService {
 
     @PostConstruct
     public void init() {
-        carResponseMap.put("Toyota#Camry", new CarResponse(new CarResponse.Car("Toyota", "Camry")));
-        carResponseMap.put("Honda#Civic", new CarResponse(new CarResponse.Car("Honda", "Civic")));
-        carResponseMap.put("Ford#Mustang", new CarResponse(new CarResponse.Car("Ford", "Mustang")));
+        carResponseMap.put("Toyota#Camry", new CarResponse(new Car("Toyota", "Camry")));
+        carResponseMap.put("Honda#Civic", new CarResponse(new Car("Honda", "Civic")));
+        carResponseMap.put("Ford#Mustang", new CarResponse(new Car("Ford", "Mustang")));
     }
 
     public CarResponse findCars(CarFilter carFilter) {
