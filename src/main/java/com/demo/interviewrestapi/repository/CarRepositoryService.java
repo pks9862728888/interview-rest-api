@@ -41,4 +41,10 @@ public class CarRepositoryService {
         clr.setTotalPages(carResponseMap.size() / pageSize + (carResponseMap.size() % pageSize == 0 ? 0 : 1));
         return clr;
     }
+
+    public CarResponse addCar(Car car) {
+        String key = car.getName() + "#" + car.getModel();
+        carResponseMap.put(key, new CarResponse(car));
+        return carResponseMap.get(key);
+    }
 }

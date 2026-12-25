@@ -3,12 +3,14 @@ package com.demo.interviewrestapi.controller;
 import com.demo.interviewrestapi.exchange.request.CarFilter;
 import com.demo.interviewrestapi.exchange.response.CarListResponse;
 import com.demo.interviewrestapi.exchange.response.CarResponse;
+import com.demo.interviewrestapi.model.Car;
 import com.demo.interviewrestapi.repository.CarRepositoryService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -33,5 +35,13 @@ public class CrudController {
     public  ResponseEntity<CarListResponse> findCars(@RequestParam Long pageNumber, @RequestParam Long pageSize) {
         log.info("Finding all cars for page: {}, pageSize: {}", pageNumber, pageSize);
         return ResponseEntity.ok(carRepositoryService.findAllCars(pageNumber, pageSize));
+    }
+
+    @PostMapping("/add-car")
+    public ResponseEntity<CarResponse> addCar(@RequestBody Car car) {
+        log.info("Adding car: {}", car);
+        CarResponse carResponse = carRepositoryService.addCar(car);
+        log.info("Car added: {}", carResponse);
+        return ResponseEntity.ok(carResponse);
     }
 }

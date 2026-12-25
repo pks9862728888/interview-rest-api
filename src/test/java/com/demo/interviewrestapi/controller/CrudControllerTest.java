@@ -18,6 +18,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -75,8 +76,8 @@ class CrudControllerTest {
                 )));
 
         mockMvc.perform(get("/api/crud/find-cars")
-                .queryParam("pageNumber", "1")
-                .queryParam("pageSize", "2"))
+                        .queryParam("pageNumber", "1")
+                        .queryParam("pageSize", "2"))
                 .andExpectAll(
                         status().isOk(),
                         content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON),
@@ -85,6 +86,25 @@ class CrudControllerTest {
                         jsonPath("$.data[0].model").value("Camry"),
                         jsonPath("$.data[1].name").value("Honda"),
                         jsonPath("$.data[1].model").value("Civic")
+                );
+    }
+
+    @Test
+    void addCar() throws Exception {
+        when(carRepositoryService.addCar(argThat(car ->
+                car != null &&
+                        "Toyota".equals(car.getName()) &&
+                        "BMW".equals(car.getModel()))))
+                .thenReturn(new CarResponse(new Car("Toyota", "BMW")));
+        mockMvc.perform(post("/api/crud/add-car")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .accept(MediaType.APPLICATION_JSON)
+                        .content("{\"name\": \"Toyota\", \"model\": \"BMW\"}"))
+                .andExpectAll(
+                        status().isOk(),
+                        content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON),
+                        jsonPath("$.data.name").value("Toyota"),
+                        jsonPath("$.data.model").value("BMW")
                 );
     }
 }
