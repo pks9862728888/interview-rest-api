@@ -3,6 +3,7 @@ package com.demo.interviewrestapi.resquestparsing;
 import com.demo.interviewrestapi.exchange.request.CarFilter;
 import com.demo.interviewrestapi.exchange.response.CarResponse;
 import com.demo.interviewrestapi.model.Car;
+import com.demo.interviewrestapi.resquestparsing.exchange.CarListResponseData;
 import com.demo.interviewrestapi.resquestparsing.exchange.CarResponseData;
 import jakarta.servlet.http.HttpFilter;
 import lombok.extern.slf4j.Slf4j;
@@ -27,6 +28,7 @@ public class RequestParsingService {
     @EventListener(ApplicationReadyEvent.class)
     public void execute() {
         findCar();
+        findCars();
     }
 
     public void findCar() {
@@ -51,6 +53,26 @@ public class RequestParsingService {
             }
         } catch (Exception e) {
             log.error("Error occurred while fetching car data: {}", e.toString());
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void findCars() {
+        try {
+            HttpRequest httpRequest = HttpRequest.newBuilder(
+                            URI.create(BASE_URL + "/find-cars?pageNumber=%d&pageSize=%d".formatted(1, 10)))
+                    .header("Accept", "application/json")
+                    .GET()
+                    .build();
+            HttpResponse<String> httpResponse = httpClient.send(
+                    httpRequest, HttpResponse.BodyHandlers.ofString());
+            if (httpResponse.statusCode() == 200) {
+                CarListResponseData carListResponse = objectMapper.readValue(
+                        httpResponse.body(), CarListResponseData.class);
+                log.info("Got carListResponse: {}", carListResponse);
+            }
+        } catch (Exception e) {
+            log.error("Error occurred while fetching car list data: {}", e.toString());
             throw new RuntimeException(e);
         }
     }
