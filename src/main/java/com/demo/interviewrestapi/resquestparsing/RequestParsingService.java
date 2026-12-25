@@ -71,7 +71,8 @@ public class RequestParsingService {
                     CarListResponseData carListResponse = objectMapper.readValue(
                             httpResponse.body(), CarListResponseData.class);
                     log.info("Got carListResponse: {}", carListResponse);
-                    if (carListResponse.getCurrentPage() == carListResponse.getTotalPages()) {
+                    if (carListResponse.getTotalPages() == 0 ||
+                            carListResponse.getCurrentPage() == carListResponse.getTotalPages()) {
                         break;
                     }
                     currentPage++;
