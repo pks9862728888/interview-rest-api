@@ -1,6 +1,7 @@
 package com.demo.interviewrestapi.controller;
 
 import com.demo.interviewrestapi.exchange.request.CarFilter;
+import com.demo.interviewrestapi.exchange.response.CarListResponse;
 import com.demo.interviewrestapi.exchange.response.CarResponse;
 import com.demo.interviewrestapi.model.Car;
 import com.demo.interviewrestapi.repository.CarRepositoryService;
@@ -10,6 +11,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
@@ -29,7 +32,7 @@ class CrudControllerTest {
     private CarRepositoryService carRepositoryService;
 
     @Test
-    void testFindCarsSuccess() throws Exception {
+    void testFindCarSuccess() throws Exception {
         when(carRepositoryService.findCars(argThat(filter ->
                 filter != null &&
                         "Toyota".equals(filter.getName())
@@ -49,7 +52,7 @@ class CrudControllerTest {
     }
 
     @Test
-    void testFindCarsFailure() throws Exception {
+    void testFindCarFailure() throws Exception {
         when(carRepositoryService.findCars(any(CarFilter.class)))
                 .thenReturn(null);
 
@@ -60,6 +63,28 @@ class CrudControllerTest {
                 .andExpectAll(
                         status().isNotFound(),
                         jsonPath("$.data").doesNotExist()
+                );
+    }
+
+    @Test
+    void testFindCarsSuccess() throws Exception {
+        when(carRepositoryService.findAllCars(1L, 2L))
+                .thenReturn(new CarListResponse(List.of(
+                        new Car("Toyota", "Camry"),
+                        new Car("Honda", "Civic")
+                )));
+
+        mockMvc.perform(get("/api/crud/find-cars")
+                .queryParam("pageNumber", "1")
+                .queryParam("pageSize", "2"))
+                .andExpectAll(
+                        status().isOk(),
+                        content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON),
+                        jsonPath("$.data").isArray(),
+                        jsonPath("$.data[0].name").value("Toyota"),
+                        jsonPath("$.data[0].model").value("Camry"),
+                        jsonPath("$.data[1].name").value("Honda"),
+                        jsonPath("$.data[1].model").value("Civic")
                 );
     }
 }
