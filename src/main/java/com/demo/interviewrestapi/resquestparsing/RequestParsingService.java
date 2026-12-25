@@ -56,17 +56,28 @@ public class RequestParsingService {
 
     public void findCars() {
         try {
-            HttpRequest httpRequest = HttpRequest.newBuilder(
-                            URI.create(BASE_URL + "/find-cars?pageNumber=%d&pageSize=%d".formatted(1, 10)))
-                    .header("Accept", "application/json")
-                    .GET()
-                    .build();
-            HttpResponse<String> httpResponse = httpClient.send(
-                    httpRequest, HttpResponse.BodyHandlers.ofString());
-            if (httpResponse.statusCode() == 200) {
-                CarListResponseData carListResponse = objectMapper.readValue(
-                        httpResponse.body(), CarListResponseData.class);
-                log.info("Got carListResponse: {}", carListResponse);
+            int currentPage = 1;
+            int pageSize = 2;
+            while (true) {
+                HttpRequest httpRequest = HttpRequest.newBuilder(
+                                URI.create(BASE_URL + "/find-cars?pageNumber=%d&pageSize=%d"
+                                        .formatted(currentPage, pageSize)))
+                        .header("Accept", "application/json")
+                        .GET()
+                        .build();
+                HttpResponse<String> httpResponse = httpClient.send(
+                        httpRequest, HttpResponse.BodyHandlers.ofString());
+                if (httpResponse.statusCode() == 200) {
+                    CarListResponseData carListResponse = objectMapper.readValue(
+                            httpResponse.body(), CarListResponseData.class);
+                    log.info("Got carListResponse: {}", carListResponse);
+                    if (carListResponse.getCurrentPage() == carListResponse.getTotalPages()) {
+                        break;
+                    }
+                    currentPage++;
+                } else {
+                    break;
+                }
             }
         } catch (Exception e) {
             log.error("Error occurred while fetching car list data: {}", e.toString());
