@@ -58,7 +58,8 @@ public class RequestParsingService {
         try {
             int currentPage = 1;
             int pageSize = 2;
-            while (true) {
+            boolean hasNextPage = true;
+            while (hasNextPage) {
                 HttpRequest httpRequest = HttpRequest.newBuilder(
                                 URI.create(BASE_URL + "/find-cars?pageNumber=%d&pageSize=%d"
                                         .formatted(currentPage, pageSize)))
@@ -71,13 +72,10 @@ public class RequestParsingService {
                     CarListResponseData carListResponse = objectMapper.readValue(
                             httpResponse.body(), CarListResponseData.class);
                     log.info("Got carListResponse: {}", carListResponse);
-                    if (carListResponse.getTotalPages() == 0 ||
-                            carListResponse.getCurrentPage() == carListResponse.getTotalPages()) {
-                        break;
-                    }
+                    hasNextPage = carListResponse.getCurrentPage() < carListResponse.getTotalPages();
                     currentPage++;
                 } else {
-                    break;
+                    throw new IllegalStateException("Unexpected response status: " + httpResponse.statusCode());
                 }
             }
         } catch (Exception e) {
